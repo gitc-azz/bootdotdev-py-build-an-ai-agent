@@ -3,16 +3,31 @@ import os
 
 def get_files_info(working_directory: str, directory: str = ".") -> str:
     try:
-        if not os.path.isdir(directory):
-            return f'Error: "{directory}" is not a directory'
-        abs_wdir = os.path.abspath(working_directory)
-        joined_path = os.path.join(abs_wdir, directory)
-        normed_path = os.path.normpath(joined_path)
-        is_valid_path = os.path.commonpath([abs_wdir, normed_path]) == abs_wdir
-        if not is_valid_path:
-            return f'Error: Cannot list "{directory}" as it is outside the permitted working directory'
+        path, ok = _validate_path(working_directory, directory)
+        if not ok:
+            return path
+        ret = ""
+        for entry in os.scandir(path):
+            ret += f"  - {entry.name}: file_size={entry.stat().st_size} bytes, is_dir={entry.is_dir()}\n"
 
-        return f'Success: "{directory}" is within the working directory'
+        return ret
 
     except Exception as e:
         return f"Error: {e}"
+
+
+# If it fails return an error message in the form 'Error: <msg>', returns None otherwise
+def _validate_path(working_directory: str, directory: str = ".") -> tuple[str, bool]:
+    abs_wdir = os.path.abspath(working_directory)
+    joined_path = os.path.join(abs_wdir, directory)
+    normed_path = os.path.normpath(joined_path)
+    is_valid_path = os.path.commonpath([abs_wdir, normed_path]) == abs_wdir
+    if not is_valid_path:
+        return (
+            f'Error: Cannot list "{directory}" as it is outside the permitted working directory',
+            False,
+        )
+    if not os.path.isdir(normed_path):
+        return f'Error: "{directory}" is not a directory', False
+
+    return normed_path, True
