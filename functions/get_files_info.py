@@ -17,17 +17,28 @@ def get_files_info(working_directory: str, directory: str = ".") -> str:
 
 
 # If it fails return an error message in the form 'Error: <msg>', returns None otherwise
-def _validate_path(working_directory: str, directory: str = ".") -> tuple[str, bool]:
+def _validate_path_dir(
+    working_directory: str, directory: str = "."
+) -> tuple[str, bool]:
+    normed_path_or_err, ok = validate_path(working_directory, directory)
+    if not ok:
+        return normed_path_or_err, False
+
+    if not os.path.isdir(normed_path_or_err):
+        return f'Error: "{directory}" is not a directory', False
+
+    return normed_path_or_err, True
+
+
+def validate_path(working_directory: str, file_path: str = ".") -> tuple[str, bool]:
     abs_wdir = os.path.abspath(working_directory)
-    joined_path = os.path.join(abs_wdir, directory)
+    joined_path = os.path.join(abs_wdir, file_path)
     normed_path = os.path.normpath(joined_path)
     is_valid_path = os.path.commonpath([abs_wdir, normed_path]) == abs_wdir
     if not is_valid_path:
         return (
-            f'Error: Cannot list "{directory}" as it is outside the permitted working directory',
+            f'Error: Cannot list "{file_path}" as it is outside the permitted working directory',
             False,
         )
-    if not os.path.isdir(normed_path):
-        return f'Error: "{directory}" is not a directory', False
 
     return normed_path, True
