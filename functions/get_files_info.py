@@ -3,7 +3,7 @@ import os
 
 def get_files_info(working_directory: str, directory: str = ".") -> str:
     try:
-        path, ok = _validate_path(working_directory, directory)
+        path, ok = _validate_path_dir(working_directory, directory)
         if not ok:
             return path
         ret = ""
@@ -31,6 +31,8 @@ def _validate_path_dir(
 
 
 def validate_path(working_directory: str, file_path: str = ".") -> tuple[str, bool]:
+    """ Either return a normed path and True if the file is in the working_directory.
+        Otherwise, return an error message and False """
     abs_wdir = os.path.abspath(working_directory)
     joined_path = os.path.join(abs_wdir, file_path)
     normed_path = os.path.normpath(joined_path)
